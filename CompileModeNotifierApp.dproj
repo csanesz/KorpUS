@@ -60,8 +60,8 @@
         <CompileModeGitUrl>https://github.com/csanesz/KorpUS.git</CompileModeGitUrl>
         <CompileModeGitUser>csanesz</CompileModeGitUser>
         <CompileModeGitEmail>csanesz@gmail.com</CompileModeGitEmail>
-        <CompileModeCrmProductId>1</CompileModeCrmProductId>
-        <CompileModeCrmProductName>KORPUS STANDARD</CompileModeCrmProductName>
+        <CompileModeCrmProductId>30</CompileModeCrmProductId>
+        <CompileModeCrmProductName>KORPUS TESZT</CompileModeCrmProductName>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base_Win32)'!=''">
         <DCC_CodePage>65001</DCC_CodePage>
