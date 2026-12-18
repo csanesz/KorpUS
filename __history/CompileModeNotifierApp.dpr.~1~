@@ -1,0 +1,66 @@
+﻿program CompileModeNotifierApp;
+
+{ Önálló EXE változat a Compile / Build Notifier-hez.
+
+  A RAD Studio IDE post-build eseményéből hívva egy paramétert kap:
+  a lefordított fájl (jellemzően a projekt .exe) útvonalát.
+  Mivel itt nem tudható, hogy Compile (Make) vagy Build történt,
+  megjelenik egy választó ablak két gombbal, és a kiválasztott gomb
+  hívja meg a közös CompileModeCore unit megfelelő ágát:
+
+    Compile művelet  ->  RunCompileAction
+    Build művelet    ->  RunBuildAction
+
+  Ugyanezt a két ágat használja a package is (ProcessBuildResult-en
+  keresztül, ott a mód automatikusan ismert).
+
+  Használat:
+    CompileModeNotifierApp.exe <a lefordított fájl útvonala>
+
+  Példa RAD Studio post-build eseményhez:
+    "...\ExeApp\Win32\Release\CompileModeNotifierApp.exe" "$(OUTPUTPATH)\$(PROJECTNAME).exe"
+
+  Kilépési kód: 0 = lefutott, 1 = hiányzó paraméter. }
+
+uses
+  System.SysUtils,
+  Winapi.Windows,
+  Vcl.Forms,
+  CompileModeCore in '..\CompileModeCore.pas',
+  CompileModeSettings in '..\CompileModeSettings.pas',
+  BuildActionForm in 'BuildActionForm.pas';
+
+var
+  TargetFile: string;
+  Info: TBuildInfo;
+  SelectedMode: TBuildMode;
+begin
+  Application.Initialize;
+  Application.Title := 'Compile / Build Notifier';
+
+  TargetFile := Trim(ParamStr(1));
+  if TargetFile = '' then
+  begin
+    MessageBox(0,
+      PChar('Haszn'#225'lat: CompileModeNotifierApp.exe <a leford'#237'tott f'#225'jl '#250'tvonala>'),
+      'Compile / Build Notifier', MB_OK or MB_ICONWARNING);
+    ExitCode := 1;
+    Exit;
+  end;
+
+  { A projekt nevét a lefordított fájl nevéből származtatjuk. }
+  Info.ProjectName := ChangeFileExt(ExtractFileName(TargetFile), '');
+  Info.OutputFileName := TargetFile;
+  Info.Mode := bmUnknown;
+  Info.Success := True;
+
+  { Választó ablak: Compile művelet / Build művelet / Mégse. }
+  if SelectBuildAction(TargetFile, SelectedMode) then
+  begin
+    Info.Mode := SelectedMode;
+    if SelectedMode = bmBuild then
+      RunBuildAction(Info)
+    else
+      RunCompileAction(Info);
+  end;
+end.
